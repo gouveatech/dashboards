@@ -1,9 +1,9 @@
 # GT-FRAMEWORK-064-DASHBOARDS-P1
 
-> **Retomada:** P1, Composer, navegador, runtime mínimo e CI pública 17/17 passaram; commits `8a0a83c` e `bf252f3` estão no `main`.
+> **Retomada:** P1, Composer, navegador, runtime mínimo e CIs públicas 51803285546 e 51803704064 passaram em 17/17; commits `8a0a83c`, `bf252f3` e `c4e5ffa` estão no `main`.
 > **Decisões:** UI e Assets obrigatórios; UI Live opcional; sem consultas, integrações de negócio, dependências JavaScript de build ou alteração de pacote estável.
 > **Bloqueio atual:** nenhum.
-> **Próximo passo:** finalizar este relatório, registrar a P1 no catálogo ADM, fazer push dos documentos e confirmar a CI documental.
+> **Próximo passo:** registrar Dashboards P1 no catálogo ADM, confirmar a CI documental do catálogo, liberar reservas e remover temporários próprios.
 
 ## Escopo implementado
 
@@ -42,7 +42,7 @@ A suíte declara apenas as verificações listadas; não prova uso de leitor de 
 
 ## GitHub e CI
 
-O repositório canônico `https://github.com/gouveatech/dashboards` foi criado pelo Claudinho, está público e vazio no início desta missão. Não houve nova tentativa de criação. O commit inicial `8a0a83c7871195c007c8ee4f73d808a7d57a3593` e a correção `bf252f35919c9c87400236c42911cdc7596efa17` foram enviados normalmente ao `main`, com autoria aprovada pelo git-meta. A CI inicial `51801436944` ficou 15/17 pelo harness virtual; a CI corrigida `51803285546` passou em 17/17. O workflow `.github/workflows/ci.yml` declara 17 jobs: 10 combinações PHP 8.1–8.5 em Ubuntu/Windows, dois jobs de navegador real, quatro de runtime mínimo e um de Code Audit/git-meta.
+O repositório canônico `https://github.com/gouveatech/dashboards` foi criado pelo Claudinho, está público e vazio no início desta missão. Não houve nova tentativa de criação. O commit inicial `8a0a83c7871195c007c8ee4f73d808a7d57a3593` e a correção `bf252f35919c9c87400236c42911cdc7596efa17` foram enviados normalmente ao `main`, com autoria aprovada pelo git-meta. A CI inicial `51801436944` ficou 15/17 pelo harness virtual; a CI corrigida `51803285546` passou em 17/17. O commit documental `c4e5ffa29c6691ab72d343ffc6bfbc2cfa1ce53b` passou na CI `51803704064`, também em 17/17. O workflow `.github/workflows/ci.yml` declara 17 jobs: 10 combinações PHP 8.1–8.5 em Ubuntu/Windows, dois jobs de navegador real, quatro de runtime mínimo e um de Code Audit/git-meta.
 
 Não foi criada tag, GitHub Release nem registro Packagist, conforme o escopo P1.
 
