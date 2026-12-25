@@ -1,0 +1,8 @@
+# GouveaTech Dashboards
+
+- PHP-first dashboard composition for display-ready KPI cards, operation bands, compact timelines, contextual disclosures and optional UI Live widget frames.
+- Architecture and public contracts: docs/ARCHITECTURE.md
+- Security boundary: docs/THREAT-MODEL.md and SECURITY.md
+- Accessibility notes: docs/ACCESSIBILITY.md
+- Integration guide: docs/INTEGRATION.md
+- AI maintenance notes: docs/ai/README.md
