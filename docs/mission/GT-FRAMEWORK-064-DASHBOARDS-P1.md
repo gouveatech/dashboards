@@ -1,6 +1,6 @@
 # GT-FRAMEWORK-064-DASHBOARDS-P1
 
-> **Retomada:** P1, Composer, navegador, runtime mínimo e CIs 51803285546, 51803704064 e 51804042237 passaram em 17/17; commits `8a0a83c`, `bf252f3`, `c4e5ffa` e `86362d3` estão no `main`.
+> **Retomada:** P1, Composer, navegador, runtime mínimo e CIs 51803285546, 51803704064, 51804042237 e 51804836227 passaram em 17/17.
 > **Decisões:** UI e Assets obrigatórios; UI Live opcional; sem consultas, integrações de negócio, dependências JavaScript de build ou alteração de pacote estável.
 > **Bloqueio atual:** nenhum.
 > **Próximo passo:** liberar as reservas da missão e remover somente os temporários próprios.
@@ -41,7 +41,7 @@ A suíte declara apenas as verificações listadas; não prova uso de leitor de 
 
 ## GitHub e CI
 
-O repositório canônico `https://github.com/gouveatech/dashboards` foi criado pelo Claudinho, está público e vazio no início desta missão. Não houve nova tentativa de criação. O commit inicial `8a0a83c7871195c007c8ee4f73d808a7d57a3593`, a correção `bf252f35919c9c87400236c42911cdc7596efa17` e os commits documentais `c4e5ffa29c6691ab72d343ffc6bfbc2cfa1ce53b` e `86362d37f5ebc25ef11fc3b619da7b80951d42fa` foram enviados normalmente ao `main`, com autoria aprovada pelo git-meta. A CI inicial `51801436944` ficou 15/17 pelo harness virtual; as CIs `51803285546`, `51803704064` e `51804042237` passaram em 17/17. O workflow `.github/workflows/ci.yml` declara 17 jobs: 10 combinações PHP 8.1–8.5 em Ubuntu/Windows, dois jobs de navegador real, quatro de runtime mínimo e um de Code Audit/git-meta.
+O repositório canônico `https://github.com/gouveatech/dashboards` foi criado pelo Claudinho, está público e vazio no início desta missão. Não houve nova tentativa de criação. O commit inicial `8a0a83c7871195c007c8ee4f73d808a7d57a3593` e a correção funcional `bf252f35919c9c87400236c42911cdc7596efa17` foram enviados normalmente ao `main`, com autoria aprovada pelo git-meta; os commits seguintes atualizaram apenas documentação. A CI inicial `51801436944` ficou 15/17 pelo harness virtual; as CIs `51803285546`, `51803704064`, `51804042237` e `51804836227` passaram em 17/17. O workflow `.github/workflows/ci.yml` declara 17 jobs: 10 combinações PHP 8.1–8.5 em Ubuntu/Windows, dois jobs de navegador real, quatro de runtime mínimo e um de Code Audit/git-meta.
 
 Não foi criada tag, GitHub Release nem registro Packagist, conforme o escopo P1.
 
@@ -57,4 +57,4 @@ A seção 32 foi adicionada em `docs/inventario/CATALOGO-APLICATIVOS-GOUVEATECH.
 
 ## Encerramento
 
-SHA funcional P1: `bf252f35919c9c87400236c42911cdc7596efa17`. HEAD final: `86362d37f5ebc25ef11fc3b619da7b80951d42fa`. CI funcional: `51803285546` (17/17); CIs documentais: `51803704064` e `51804042237` (ambas 17/17). O relatório e a seção 32 do catálogo ADM foram publicados por push normal. Veredito: **DASHBOARDS P1 IMPLEMENTADA E HOMOLOGADA NO GITHUB**. Tag, Release e Packagist permanecem para P3/P4.
+SHA funcional P1: `bf252f35919c9c87400236c42911cdc7596efa17`; commits posteriores foram documentais. CI funcional: `51803285546` (17/17); CIs documentais `51803704064`, `51804042237` e `51804836227` (todas 17/17). A seção 32 do catálogo ADM foi publicada no commit `ab3cc5e39d07bdc81c0c6e78e7461f2ff7e2877b`. Veredito: **DASHBOARDS P1 IMPLEMENTADA E HOMOLOGADA NO GITHUB**. Tag, Release e Packagist permanecem para P3/P4.
