@@ -18,6 +18,8 @@ final class DashboardText
         if ((!$allowEmpty && $value === '') || preg_match('//u', $value) !== 1
             || strlen($value) > $maxBytes
             || preg_match('/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/', $value) === 1
+            || preg_match('/[\x{80}-\x{9f}]/u', $value) === 1
+            || (!$allowEmpty && preg_match('/\A[\s\p{Z}\x{200B}-\x{200D}\x{2060}\x{FEFF}]*\z/u', $value) === 1)
         ) {
             throw new InvalidArgumentException($field . ' must be valid, bounded UTF-8 text without control characters.');
         }

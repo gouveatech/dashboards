@@ -49,31 +49,52 @@ async function run() {
   check('server-rendered dashboard exists', Boolean(root));
   check('Dashboard stylesheet loaded', Array.from(document.styleSheets).some((sheet) => sheet.href?.endsWith('/dashboard.css')));
 
-  if (mode === 'lazy') {
-    const frame = document.querySelector('[data-gt-frame="gt-dashboard-orders"]');
-    const frameLink = frame?.querySelector('a[data-gt-dashboard-load][href]');
+  const frame = document.querySelector('[data-gt-frame="gt-dashboard-orders"]');
+  const frameLink = frame?.querySelector('a[data-gt-dashboard-load][href]');
+  const waitFor = async (condition, milliseconds) => {
+    const deadline = Date.now() + milliseconds;
+    while (!condition() && Date.now() < deadline) await sleep(50);
+    return condition();
+  };
+  const isLoaded = () => Boolean(frame?.querySelector('[data-widget-loaded="true"]'));
+
+  if (mode === 'lazy' || mode === 'lazy-fallback') {
     check('widget frame and fallback link exist', Boolean(frameLink));
     check('UI Live runtime and controller are active', document.documentElement.classList.contains('gt-live-js')
       && document.querySelector('[data-gt-controller~="dashboard-widget"]') !== null);
+    check(mode === 'lazy' ? 'IntersectionObserver is available' : 'IntersectionObserver removed for the fallback path',
+      (typeof IntersectionObserver === 'function') === (mode === 'lazy'));
     await sleep(250);
-    check('widget remains deferred before approaching viewport', !frame.querySelector('[data-widget-loaded="true"]'));
+    check('widget remains deferred before approaching viewport', !isLoaded());
+    check('frame fallback link is keyboard-focusable', frameLink.tabIndex === 0);
     let scrollEvents = 0;
-    let linkClicks = 0;
-    window.addEventListener('scroll', () => { scrollEvents++; }, { passive: true });
-    frameLink.addEventListener('click', () => { linkClicks++; });
-    window.scrollTo(0, document.documentElement.scrollHeight);
-    await sleep(250);
-    const nativeScrollEvents = scrollEvents;
-    if (nativeScrollEvents === 0) window.dispatchEvent(new Event('scroll'));
-    const frameRect = frame.getBoundingClientRect();
-    const inViewport = frameRect.bottom >= 0 && frameRect.top <= innerHeight;
-    check('widget enters viewport after test scroll', inViewport, `top=${Math.round(frameRect.top)} bottom=${Math.round(frameRect.bottom)} height=${innerHeight}`);
-    const deadline = Date.now() + 8500;
-    while (!frame.querySelector('[data-widget-loaded="true"]') && Date.now() < deadline) await sleep(50);
-    const loaded = Boolean(frame.querySelector('[data-widget-loaded="true"]'));
-    check('scroll activation event reaches controller', scrollEvents > 0, `native=${nativeScrollEvents}; virtual-clock fallback=${nativeScrollEvents === 0}`);
-    check('controller activates widget link', linkClicks > 0, `clicks=${linkClicks}`);
-    check('widget frame loads after entering viewport', loaded, `runtime=${document.documentElement.classList.contains('gt-live-js')}; state=${frame.getAttribute('data-gt-state')}; busy=${frame.getAttribute('aria-busy')}; scroll=${Math.round(scrollY)}; top=${Math.round(frame.getBoundingClientRect().top)}; link=${Boolean(frame.querySelector('a[data-gt-dashboard-load][href]'))}`);
+    let trustedWheel = 0;
+    window.addEventListener('scroll', (event) => { if (event.isTrusted) scrollEvents++; }, { passive: true });
+    window.addEventListener('wheel', (event) => { if (event.isTrusted) trustedWheel++; }, { passive: true });
+    // The harness now turns the real mouse wheel through the DevTools input domain; nothing here scrolls.
+    output.dataset.ready = 'scroll';
+    const inView = () => {
+      const rect = frame.getBoundingClientRect();
+      return rect.bottom >= 0 && rect.top <= innerHeight;
+    };
+    check('native mouse wheel brings the widget into the viewport', await waitFor(inView, 15000), `trusted wheel events=${trustedWheel}; scrollY=${Math.round(scrollY)}`);
+    const loaded = await waitFor(isLoaded, 8500);
+    check(mode === 'lazy' ? 'IntersectionObserver loads the widget' : 'passive scroll fallback loads the widget',
+      loaded, `trusted wheel events=${trustedWheel}; trusted scroll events=${scrollEvents}; state=${frame.getAttribute('data-gt-state')}`);
+    check('no synthetic event was involved', trustedWheel > 0 && scrollEvents > 0);
+    check('widget stays in the dashboard document', location.pathname === '/');
+  } else if (mode === 'missing') {
+    const settled = await waitFor(() => document.querySelector('[data-gt-dashboard-state="unavailable"]') !== null, 8500);
+    check('automatic load of a mismatched frame does not navigate the page', location.pathname === '/' && settled, `path=${location.pathname}`);
+    check('ordinary widget link remains available', Boolean(frame?.querySelector('a[data-gt-dashboard-load][href="/widgets/missing"]')));
+    check('unavailable state uses the frame error label', frame?.querySelector('.gt-dashboard__widget-placeholder')?.textContent === frame?.getAttribute('data-gt-error-label'));
+    check('frame is not left busy', !frame?.hasAttribute('aria-busy'));
+  } else if (mode === 'hidden') {
+    await sleep(1500);
+    check('hidden dashboard keeps its widget deferred', Boolean(frameLink) && !isLoaded() && frame.getClientRects().length === 0);
+    document.getElementById('hidden-dashboard').hidden = false;
+    const loaded = await waitFor(isLoaded, 8500);
+    check('widget loads after its container is revealed', loaded);
   } else {
     check('no horizontal overflow', document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
     if (innerWidth >= 1440) {
@@ -91,6 +112,10 @@ async function run() {
     check('context help accepts browser focus', document.activeElement === summary);
     check('focus indicator is visible', summary.matches(':focus-visible') && Number.parseFloat(getComputedStyle(summary).outlineWidth) >= 3);
     summary.parentElement.open = true;
+    const panel = summary.parentElement.querySelector('.gt-dashboard__assistant-body').getBoundingClientRect();
+    check('context help panel stays inside the viewport', panel.left >= 0 && panel.right <= document.documentElement.clientWidth + 1, `left=${Math.round(panel.left)} right=${Math.round(panel.right)} width=${document.documentElement.clientWidth}`);
+    const levels = Array.from(root.querySelectorAll('h1, h2, h3, h4, h5, h6')).map((heading) => Number(heading.localName.slice(1)));
+    check('heading levels never skip', levels.every((level, index) => index === 0 || level <= levels[index - 1] + 1), levels.join(','));
     const checksForContrast = document.querySelectorAll('.gt-dashboard__kpi-value, .gt-dashboard__kpi-context, .gt-dashboard__metric, .gt-dashboard__timeline-time, .gt-dashboard__timeline-label, .gt-dashboard__timeline-detail, .gt-dashboard__assistant > summary, .gt-dashboard__widget-link, .gt-dashboard__widget-description');
     const assistantBody = document.querySelector('.gt-dashboard__assistant-body');
     const assistantText = assistantBody?.querySelectorAll('p, a') ?? [];

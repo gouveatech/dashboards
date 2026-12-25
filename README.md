@@ -66,7 +66,7 @@ $ui = new Ui();
 $html = (new DashboardRenderer())->render($widgetDashboard, $ui->scope(), new UiLiveFrameWidgetRenderer());
 ```
 
-The widget renderer creates an HTML Frame containing an ordinary link. `DashboardWidget::frameId()` returns the stable ID for a matching response. The optional external controller follows that link when the frame approaches the viewport. The endpoint must return a full page for ordinary navigation and a matching `data-gt-frame` region when UI Live requests that frame. Each route still performs its own authentication, authorization and tenant scoping.
+The widget renderer creates an HTML Frame containing an ordinary link. `DashboardWidget::frameId()` returns the stable ID for a matching response. The optional external controller loads that frame when it is rendered and approaches the viewport; this automatic load never navigates the page, and a failed or mismatched response leaves the link in place. Widget IDs must be unique in the whole document. The endpoint must return a full page for ordinary navigation and a matching `data-gt-frame` region when UI Live requests that frame. Each route still performs its own authentication, authorization and tenant scoping.
 
 Load the controller only when UI Live is part of the application. Publish `UiLiveDashboardAssets::catalog()` and UI Live assets with `gouveatech/assets`; map `gouveatech-ui-live/ui-live.mjs` to its published asset URL in the page's nonce-protected import map, then include the dashboard module as an external module script. No executable inline script or style is emitted.
 

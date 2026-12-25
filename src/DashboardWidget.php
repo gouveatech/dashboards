@@ -35,6 +35,7 @@ final class DashboardWidget
     {
         if (strlen($path) > 2048 || preg_match('//u', $path) !== 1
             || preg_match('/[\x00-\x20\x7f\\\\]/', $path) === 1
+            || preg_match('/[\x{80}-\x{9f}]/u', $path) === 1
             || preg_match('/\A\/(?![\/\\\\])[^?#]*(?:\?[^#]*)?\z/D', $path) !== 1
             || str_contains($path, '#')
         ) {

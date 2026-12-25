@@ -22,8 +22,9 @@ final class DashboardRenderer
 
         if ($dashboard->assistants !== []) {
             $assistants = [];
+            $group = $scope->id('assistants');
             foreach ($dashboard->assistants as $assistant) {
-                $assistants[] = $this->assistant($assistant);
+                $assistants[] = $this->assistant($assistant, $group);
             }
             $parts[] = Element::render(
                 'aside',
@@ -52,7 +53,8 @@ final class DashboardRenderer
         if ($kpis === []) {
             return $this->emptySection('Indicadores', 'Nenhum indicador disponível', $scope);
         }
-        $cards = [];
+        $headingId = $scope->id('kpis-title');
+        $cards = [Element::render('h2', Attributes::of(['id' => $headingId])->withClass('gt-visually-hidden'), 'Indicadores')];
         $renderer = new KpiCardRenderer();
         foreach ($kpis as $kpi) {
             $cards[] = $renderer->render($kpi, $scope);
@@ -60,7 +62,7 @@ final class DashboardRenderer
 
         return Element::render(
             'section',
-            Attributes::of(['aria-label' => 'Indicadores'])->withClass('gt-dashboard__kpis'),
+            Attributes::of(['aria-labelledby' => $headingId])->withClass('gt-dashboard__kpis'),
             TrustedHtml::join(...$cards),
         );
     }
@@ -167,7 +169,7 @@ final class DashboardRenderer
         );
     }
 
-    private function assistant(ContextualAssistant $assistant): TrustedHtml
+    private function assistant(ContextualAssistant $assistant, string $group): TrustedHtml
     {
         $parts = [Element::render('summary', Attributes::of([]), $assistant->title)];
         $body = [Element::render('p', Attributes::of([]), $assistant->body)];
@@ -176,7 +178,7 @@ final class DashboardRenderer
         }
         $parts[] = Element::render('div', Attributes::of([])->withClass('gt-dashboard__assistant-body'), TrustedHtml::join(...$body));
 
-        return Element::render('details', Attributes::of([])->withClass('gt-dashboard__assistant'), TrustedHtml::join(...$parts));
+        return Element::render('details', Attributes::of(['name' => $group])->withClass('gt-dashboard__assistant'), TrustedHtml::join(...$parts));
     }
 
     private function emptySection(string $label, string $message, RenderScope $scope): TrustedHtml

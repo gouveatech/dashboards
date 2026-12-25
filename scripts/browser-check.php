@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require __DIR__ . '/browser-cdp.php';
+
 $root = dirname(__DIR__);
 $chrome = getenv('CHROME_BIN') ?: null;
 if ($chrome === null || !is_file($chrome)) {
@@ -70,25 +72,30 @@ try {
     $widths = $requestedWidths === false || trim($requestedWidths) === ''
         ? [1920, 1440, 1366, 1280, 1024, 768, 390]
         : array_map('intval', explode(',', $requestedWidths));
-    foreach ($widths as $width) {
-        $dom = runBrowser($chrome, 'http://127.0.0.1:' . $port . '/?mode=layout&theme=light', $width, $profileRoot);
-        if (!str_contains($dom, 'id="dashboard-browser-result"') || !str_contains($dom, 'data-browser-status="pass"')) {
-            throw new RuntimeException('Responsive dashboard or contrast assertions failed at ' . $width . 'px: ' . extractResult($dom));
+    $base = 'http://127.0.0.1:' . $port;
+    $browser = CdpBrowser::launch($chrome, $profileRoot);
+    try {
+        $runs = [];
+        foreach ($widths as $width) {
+            $runs[] = ['Browser viewport ' . $width . 'px (light)', '/?mode=layout&theme=light', $width, false];
         }
-        fwrite(STDOUT, 'Browser viewport ' . $width . 'px: ' . extractResult($dom) . "\n");
+        foreach ([390, 1440] as $width) {
+            $runs[] = ['Browser viewport ' . $width . 'px (dark)', '/?mode=layout&theme=dark', $width, false];
+        }
+        $runs[] = ['Deferred frame, IntersectionObserver, native wheel', '/?mode=lazy&theme=light', 1440, true];
+        $runs[] = ['Deferred frame, passive scroll fallback, native wheel', '/?mode=lazy-fallback&theme=light', 1440, true];
+        $runs[] = ['Mismatched frame response during automatic load', '/?mode=missing&theme=light', 1440, false];
+        $runs[] = ['Widget inside a hidden container', '/?mode=hidden&theme=light', 1440, false];
+        foreach ($runs as [$label, $path, $width, $wheel]) {
+            $result = $browser->check($base . $path, $width, 900, $wheel);
+            if ($result['status'] !== 'pass') {
+                throw new RuntimeException($label . ' failed: ' . $result['text']);
+            }
+            fwrite(STDOUT, $label . ': ' . $result['text'] . "\n");
+        }
+    } finally {
+        $browser->close();
     }
-
-    $dark = runBrowser($chrome, 'http://127.0.0.1:' . $port . '/?mode=layout&theme=dark', 390, $profileRoot);
-    if (!str_contains($dark, 'data-browser-status="pass"')) {
-        throw new RuntimeException('Dark theme contrast assertions failed: ' . extractResult($dark));
-    }
-    fwrite(STDOUT, 'Dark theme at 390px: ' . extractResult($dark) . "\n");
-
-    $lazy = runBrowser($chrome, 'http://127.0.0.1:' . $port . '/?mode=lazy&theme=light', 1440, $profileRoot);
-    if (!str_contains($lazy, 'data-browser-status="pass"')) {
-        throw new RuntimeException('Deferred UI Live widget assertions failed: ' . extractResult($lazy));
-    }
-    fwrite(STDOUT, 'Deferred frame with passive scroll/resize checks: ' . extractResult($lazy) . "\n");
 
     $noJs = runBrowser($chrome, 'http://127.0.0.1:' . $port . '/?mode=nojs&theme=light', 390, $profileRoot, true);
     foreach (['href="/widgets/orders"', 'Carregar widget', '<details', 'gt-dashboard-orders'] as $required) {

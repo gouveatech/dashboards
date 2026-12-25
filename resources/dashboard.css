@@ -37,11 +37,11 @@
     flex-wrap: wrap;
     gap: var(--gt-space-1, 0.5rem);
     min-inline-size: 0;
+    position: relative;
   }
 
   .gt-dashboard__assistant {
     max-inline-size: 100%;
-    position: relative;
   }
 
   .gt-dashboard__assistant > summary {
@@ -74,9 +74,9 @@
     border-radius: var(--gt-radius-md, 0.5rem);
     box-shadow: var(--gt-shadow-md, 0 8px 24px #0d1f3c29);
     color: var(--gt-color-text);
-    inset-inline-end: 0;
+    inset-inline-start: 0;
     max-block-size: min(24rem, calc(100vh - 2rem));
-    max-inline-size: min(28rem, calc(100vw - 2rem));
+    max-inline-size: min(28rem, 100%);
     overflow: auto;
     padding: var(--gt-space-2, 1rem);
     position: absolute;
@@ -243,6 +243,10 @@
     padding-block: 0.5rem;
     text-decoration: underline;
     text-underline-offset: 0.15em;
+  }
+
+  :root:not(.gt-live-js) .gt-dashboard__widget-placeholder {
+    display: none;
   }
 
   .gt-dashboard__lazy-widget,

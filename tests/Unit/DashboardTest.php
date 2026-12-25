@@ -43,7 +43,7 @@ final class DashboardTest extends TestCase
         self::assertStringContainsString('data-gt-frame-target="gt-dashboard-sales"', $html);
         self::assertStringContainsString('data-gt-controller="dashboard-widget"', $html);
         self::assertStringContainsString('datetime="2026-12-25T12:00:00-03:00"', $html);
-        self::assertStringContainsString('<details class="gt-dashboard__assistant">', $html);
+        self::assertMatchesRegularExpression('/<details name="gtui-assistants-\d+" class="gt-dashboard__assistant">/', $html);
         self::assertStringNotContainsString('<script', $html);
         self::assertStringNotContainsString('<Painel', $html);
     }
