@@ -1,6 +1,6 @@
 # GouveaTech Dashboards
 
-PHP-first composition for server-rendered operational dashboards. The initial phase provides display-ready KPI cards, bounded operation bands, compact timelines, contextual disclosures and optional deferred UI Live widgets. It does not query databases or calculate business metrics.
+PHP-first composition for server-rendered operational dashboards. Version 0.1.0 provides display-ready KPI cards, bounded operation bands, compact timelines, contextual disclosures and optional deferred UI Live widgets. It does not query databases or calculate business metrics.
 
 | | |
 |---|---|
@@ -84,4 +84,4 @@ composer browser
 
 The CI matrix runs PHP 8.1–8.5 on Ubuntu and Windows, a real-browser check on both operating systems, a minimal runtime without UI Live, Code Audit and Git metadata checks.
 
-See [architecture](docs/ARCHITECTURE.md), [integration](docs/INTEGRATION.md), [accessibility](docs/ACCESSIBILITY.md), [security](SECURITY.md), [threat model](docs/THREAT-MODEL.md) and [AI documentation](docs/ai/README.md).
+Read the [release notes](docs/RELEASE-NOTES-v0.1.0.md), [architecture](docs/ARCHITECTURE.md), [integration](docs/INTEGRATION.md), [accessibility](docs/ACCESSIBILITY.md), [security](SECURITY.md), [threat model](docs/THREAT-MODEL.md) and [AI documentation](docs/ai/README.md). Interface strings are fixed in pt-BR in 0.1.0.

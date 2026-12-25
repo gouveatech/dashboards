@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 — 2026-12-25
+
+First stable release. See [the release notes](docs/RELEASE-NOTES-v0.1.0.md).
 
 - Added bounded PHP dashboard composition for display-ready KPIs, operation bands, compact timelines, contextual disclosures and same-origin widget links.
 - Added an optional UI Live frame adapter and external visibility controller with a standard link fallback.
