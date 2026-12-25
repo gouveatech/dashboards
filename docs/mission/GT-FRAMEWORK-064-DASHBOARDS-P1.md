@@ -1,9 +1,9 @@
 # GT-FRAMEWORK-064-DASHBOARDS-P1
 
-> **Retomada:** contratos P1, Composer, 16 testes, PHPStan, audit, classmap autoritativo, runtime mínimo e navegador real passaram localmente.
+> **Retomada:** contratos P1 e verificações locais passaram; o commit inicial está no remoto, e a correção da suíte de Frame está pronta e testada localmente.
 > **Decisões:** UI e Assets obrigatórios; UI Live opcional; sem consultas, integrações de negócio, dependências JavaScript de build ou alteração de pacote estável.
-> **Bloqueio atual:** nenhum; o push inicial normal e a CI pública ainda estão pendentes.
-> **Próximo passo:** revisar/stagear somente os arquivos Dashboards, commitar, enviar ao `main` e confirmar os 17 jobs.
+> **Bloqueio atual:** nenhum; a CI precisa ser repetida após a correção do harness de navegador.
+> **Próximo passo:** commitar os arquivos corretivos nomeados, enviar por fast-forward normal e confirmar os 17 jobs.
 
 ## Escopo implementado
 
@@ -34,13 +34,14 @@ Ambiente local: PHP 8.5.13, Composer 2.9.5, Chrome headless real. As dependênci
 - `composer dump-autoload --classmap-authoritative` gerou classmap otimizado autoritativo de 1790 classes; `composer test` passou novamente nesse modo (16/36).
 - `composer install --no-dev` removeu UI Live e as ferramentas de desenvolvimento; `composer minimal-runtime` renderizou o painel e o link local sem UI Live. Depois, `composer install` restaurou as dependências de desenvolvimento.
 - `composer browser` passou em Chrome real: sete larguras (1920, 1440, 1366, 1280, 1024, 768 e 390), sem overflow; faixa operacional dentro de 1440×900; foco e 18 amostras de contraste em temas claro e escuro; Frame permaneceu adiado até aproximar-se da viewport e então carregou; link HTTP e disclosure nativo funcionaram com JavaScript desativado.
+- A primeira CI pública `51801436944` (commit inicial `8a0a83c`) terminou em 15/17: os dois jobs de navegador falharam. Os logs mostraram que, sob `--virtual-time-budget`, Chrome moveu a página e atualizou a geometria, mas não emitiu evento nativo de scroll nem callback do observador. O controlador agora mantém caminhos de ativação pelo observador e por scroll/resize; o teste mede a geometria real, usa evento nativo quando disponível e dispara um evento sintético de controle somente quando o relógio virtual omite esse evento. Ele também confirma clique único e conteúdo carregado. A suíte completa local voltou a passar; essa alteração ainda aguarda CI pública.
 - Code Audit local `scan . --fail-on low`: 49 arquivos, zero achados. A checagem de metadados Git ocorre depois do primeiro commit.
 
 A suíte declara apenas as verificações listadas; não prova uso de leitor de tela ou conformidade WCAG integral.
 
 ## GitHub e CI
 
-O repositório canônico `https://github.com/gouveatech/dashboards` foi criado pelo Claudinho, está público e vazio no início desta missão. Não houve nova tentativa de criação. `origin` local aponta para o repositório canônico e `git fetch --prune origin` confirmou ausência de commits remotos; o push inicial e a CI pública permanecem pendentes neste checkpoint. O workflow `.github/workflows/ci.yml` declara 17 jobs: 10 combinações PHP 8.1–8.5 em Ubuntu/Windows, dois jobs de navegador real, quatro de runtime mínimo e um de Code Audit/git-meta.
+O repositório canônico `https://github.com/gouveatech/dashboards` foi criado pelo Claudinho, está público e vazio no início desta missão. Não houve nova tentativa de criação. O commit inicial `8a0a83c7871195c007c8ee4f73d808a7d57a3593` já foi enviado normalmente ao `main`, com autoria aprovada pelo git-meta. A CI pública inicial `51801436944` terminou 15/17 pelos dois jobs de navegador descritos acima; o commit corretivo está pendente. O workflow `.github/workflows/ci.yml` declara 17 jobs: 10 combinações PHP 8.1–8.5 em Ubuntu/Windows, dois jobs de navegador real, quatro de runtime mínimo e um de Code Audit/git-meta.
 
 Não foi criada tag, GitHub Release nem registro Packagist, conforme o escopo P1.
 

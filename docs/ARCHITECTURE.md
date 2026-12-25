@@ -12,7 +12,7 @@
 
 `DashboardWidget` accepts only a same-origin absolute path beginning with one slash; schemes, protocol-relative paths, fragments, controls, whitespace, backslashes and paths above 2,048 bytes are rejected. The default `LinkWidgetRenderer` renders a normal link.
 
-When UI Live is installed, `UiLiveFrameWidgetRenderer` produces one `Frames::region()` per widget, with a matching stable frame ID and a normal link fallback. `UiLiveDashboardAssets` provides an external controller module. It waits until each frame approaches the viewport, clicks its same-origin link once, and disconnects its observer when the controller leaves the DOM. It does not poll or embed endpoint code. Applications must return the same frame ID and independently authorize every widget route.
+When UI Live is installed, `UiLiveFrameWidgetRenderer` produces one `Frames::region()` per widget, with a matching stable frame ID and a normal link fallback. `UiLiveDashboardAssets` provides an external controller module. `IntersectionObserver` starts the frame when it approaches the viewport, with passive scroll/resize checks as a fallback. The controller removes its observer and listeners after activation or disconnection. It does not poll or embed endpoint code. Applications must return the same frame ID and independently authorize every widget route.
 
 ## Package boundaries
 

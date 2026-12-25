@@ -88,7 +88,7 @@ try {
     if (!str_contains($lazy, 'data-browser-status="pass"')) {
         throw new RuntimeException('Deferred UI Live widget assertions failed: ' . extractResult($lazy));
     }
-    fwrite(STDOUT, 'Deferred frame: ' . extractResult($lazy) . "\n");
+    fwrite(STDOUT, 'Deferred frame with passive scroll/resize checks: ' . extractResult($lazy) . "\n");
 
     $noJs = runBrowser($chrome, 'http://127.0.0.1:' . $port . '/?mode=nojs&theme=light', 390, $profileRoot, true);
     foreach (['href="/widgets/orders"', 'Carregar widget', '<details', 'gt-dashboard-orders'] as $required) {

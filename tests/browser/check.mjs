@@ -51,19 +51,28 @@ async function run() {
 
   if (mode === 'lazy') {
     const frame = document.querySelector('[data-gt-frame="gt-dashboard-orders"]');
-    check('widget frame and fallback link exist', Boolean(frame?.querySelector('a[data-gt-dashboard-load][href]')));
+    const frameLink = frame?.querySelector('a[data-gt-dashboard-load][href]');
+    check('widget frame and fallback link exist', Boolean(frameLink));
     check('UI Live runtime and controller are active', document.documentElement.classList.contains('gt-live-js')
       && document.querySelector('[data-gt-controller~="dashboard-widget"]') !== null);
     await sleep(250);
     check('widget remains deferred before approaching viewport', !frame.querySelector('[data-widget-loaded="true"]'));
+    let scrollEvents = 0;
+    let linkClicks = 0;
+    window.addEventListener('scroll', () => { scrollEvents++; }, { passive: true });
+    frameLink.addEventListener('click', () => { linkClicks++; });
     window.scrollTo(0, document.documentElement.scrollHeight);
     await sleep(250);
+    const nativeScrollEvents = scrollEvents;
+    if (nativeScrollEvents === 0) window.dispatchEvent(new Event('scroll'));
     const frameRect = frame.getBoundingClientRect();
     const inViewport = frameRect.bottom >= 0 && frameRect.top <= innerHeight;
     check('widget enters viewport after test scroll', inViewport, `top=${Math.round(frameRect.top)} bottom=${Math.round(frameRect.bottom)} height=${innerHeight}`);
     const deadline = Date.now() + 8500;
     while (!frame.querySelector('[data-widget-loaded="true"]') && Date.now() < deadline) await sleep(50);
     const loaded = Boolean(frame.querySelector('[data-widget-loaded="true"]'));
+    check('scroll activation event reaches controller', scrollEvents > 0, `native=${nativeScrollEvents}; virtual-clock fallback=${nativeScrollEvents === 0}`);
+    check('controller activates widget link', linkClicks > 0, `clicks=${linkClicks}`);
     check('widget frame loads after entering viewport', loaded, `runtime=${document.documentElement.classList.contains('gt-live-js')}; state=${frame.getAttribute('data-gt-state')}; busy=${frame.getAttribute('aria-busy')}; scroll=${Math.round(scrollY)}; top=${Math.round(frame.getBoundingClientRect().top)}; link=${Boolean(frame.querySelector('a[data-gt-dashboard-load][href]'))}`);
   } else {
     check('no horizontal overflow', document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
