@@ -6,14 +6,14 @@ PHP-first composition for server-rendered operational dashboards. Version 0.1.0 
 |---|---|
 | Package | `gouveatech/dashboards` |
 | PHP | `>=8.1 <8.6` |
-| License | MIT |
+| License | Source-available (see [LICENSE](LICENSE)) |
 | Required runtime packages | `gouveatech/ui`, `gouveatech/assets` |
 | Optional runtime package | `gouveatech/ui-live` |
 
 ## Install
 
 ```sh
-composer require gouveatech/dashboards:^0.1
+composer require gouveatech/dashboards:^0.2
 ```
 
 UI Live is optional. Without it, widget links navigate as ordinary same-origin HTTP requests. The runtime has no React, Vue, Tailwind, Node.js, NPM, database driver or AI provider requirement.
@@ -85,3 +85,11 @@ composer browser
 The CI matrix runs PHP 8.1–8.5 on Ubuntu and Windows, a real-browser check on both operating systems, a minimal runtime without UI Live, Code Audit and Git metadata checks.
 
 Read the [release notes](docs/RELEASE-NOTES-v0.1.0.md), [architecture](docs/ARCHITECTURE.md), [integration](docs/INTEGRATION.md), [accessibility](docs/ACCESSIBILITY.md), [security](SECURITY.md), [threat model](docs/THREAT-MODEL.md) and [AI documentation](docs/ai/README.md). Interface strings are fixed in pt-BR in 0.1.0.
+
+## License
+
+Starting with `v0.2.0`, this package is source-available under the MIT License, Commons Clause 1.0 and
+GouveaTech Commercial Integration and Attribution Addendum 1.0. It permits free use, modification and
+integration into commercial software and SaaS, and restricts selling or hosting the package itself or a
+substantially equivalent derivative. Earlier releases (`v0.1.0`) remain under their original MIT terms. This is not an
+OSI-approved open source license. See [LICENSE](LICENSE).
